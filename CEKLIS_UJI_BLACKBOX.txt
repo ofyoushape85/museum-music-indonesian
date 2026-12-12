@@ -1,0 +1,326 @@
+CEKLIS UJI BLACK-BOX | Museum Music Indonesian (Tugas 14)
+Grantino Sentanu Maha Tamtama (250911724588), Offering B
+
+Daftar ini sama dengan 45 skenario di Laporan 14. Jalankan di XAMPP sebelum laporan
+dikumpulkan dan sebelum presentasi, lalu centang hasilnya.
+
+PERSIAPAN
+1. Impor ulang database/db_glam_museummusik_lengkap.sql di phpMyAdmin agar data kembali
+   ke isi awal (10 musisi, 71 karya). Data yang pernah ditambahkan ikut terhapus.
+2. Jalankan skenario sesuai urutan, karena beberapa skenario memakai data dari skenario
+   sebelumnya (contoh: Barasuara dibuat di TP-11 lalu diedit di TP-20 dan dihapus di TP-28).
+3. Skenario yang menyebut "POST paksa" menguji validasi server. Caranya di Chrome:
+   klik kanan kolom isian, pilih Inspect, hapus atribut required (atau ganti type="email"
+   menjadi type="text"), lalu tekan tombol kirim seperti biasa.
+4. Pesan validasi peramban bisa berbahasa Indonesia, misalnya "Harap isi bidang ini."
+   Itu tetap PASS selama formulir tidak terkirim.
+5. Cek isi tabel di phpMyAdmin (tab Browse) untuk skenario yang menyebut jumlah baris.
+
+ALUR DEMO SINGKAT UNTUK PRESENTASI (CRUDS)
+1. Login petugas: masuk.php, petugas@museummusik.id / museum2026 (TP-01).
+2. Create: Panel Petugas > Tambah Musisi, isi Barasuara lengkap dengan foto (TP-11).
+3. Read: buka Musisi Indonesia di katalog dan profil Barasuara (TP-16 s.d. TP-18).
+4. Search: ketik barasuara, lalu ketik kata yang tidak ada seperti dangdut koplo (TP-29, TP-31).
+5. Update: Data Koleksi > Edit Barasuara, ubah asal, simpan, lihat profil berubah (TP-20).
+6. Delete: Data Koleksi > Hapus Barasuara, baca halaman konfirmasi, hapus (TP-28).
+7. Keamanan: cari ' OR 1=1 -- dan <script>alert('XSS')</script> (TP-37, TP-42).
+
+MODUL A. AUTENTIKASI DAN HAK AKSES
+
+TP-01  Login petugas dengan akun valid
+  Input    : Email: petugas@museummusik.id; Sandi: museum2026
+  Harapan  : Dialihkan ke petugas.php dan panel menampilkan nama petugas
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TP-02  Logout petugas
+  Input    : Klik menu Keluar, lalu buka petugas.php
+  Harapan  : Sesi berakhir, petugas.php dialihkan ke masuk.php
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TP-03  Login petugas dengan kata sandi salah
+  Input    : Email: petugas@museummusik.id; Sandi: salah123
+  Harapan  : Tetap di masuk.php, muncul pesan "Email atau kata sandi salah."
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TP-04  Login dengan email yang tidak terdaftar
+  Input    : Email: tidakada@museummusik.id; Sandi: museum2026
+  Harapan  : Ditolak dengan pesan yang sama (tidak membocorkan email mana yang
+             terdaftar)
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TP-05  Login dengan isian kosong
+  Input    : Email dan sandi dikosongkan
+  Harapan  : Formulir tidak terkirim (atribut required). Jika dikirim paksa, server
+             tetap menolak
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TP-06  Akses halaman petugas tanpa login
+  Input    : Tamu membuka petugas.php, empat formulir tambah, formulir edit,
+             hapus.php, dan mengirim POST langsung ke hapus.php
+  Harapan  : Semua halaman pengelolaan dialihkan ke masuk.php, data tidak berubah,
+             tombol Edit dan Hapus tidak tampil untuk tamu
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TP-07  Simpan ke favorit tanpa login, lalu login anggota
+  Input    : Tamu menekan Simpan ke favorit di profil Slank, lalu login
+             rina@contoh.id / anggota2026
+  Harapan  : Tamu dialihkan ke akun.php tanpa data tersimpan. Setelah login, Slank
+             tersimpan di favorit
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+MODUL B. CREATE
+
+TP-08  Tambah musisi dengan isian wajib kosong
+  Input    : Nama musisi, asal, biografi, dan foto dikosongkan
+  Harapan  : Formulir ditolak, muncul pesan isian wajib, jumlah data tetap
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TP-09  Tambah musisi dengan biografi terlalu pendek
+  Input    : Biografi: "Band rock dari Jakarta." (23 karakter)
+  Harapan  : Ditolak dengan pesan biografi minimal 80 karakter
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TP-10  Unggah file bukan gambar sebagai foto
+  Input    : File foto: skrip_jahat.php berisi kode PHP
+  Harapan  : Ditolak dengan pesan file harus gambar, tidak ada file .php di
+             images/unggahan
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TP-11  Tambah musisi dengan data lengkap dan valid
+  Input    : Nomor MMI-MUS-011; Nama: Barasuara; Indonesia; Band; Jakarta; 2012; Rock
+             dan Alternative Rock; biografi 2 paragraf; foto JPG 160 KB; 1 album dan
+             1 lagu
+  Harapan  : Data tersimpan, dialihkan ke profil musisi, tampil di katalog dan Data
+             Koleksi
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TP-12  Tambah musisi dengan nama yang sudah ada di koleksi
+  Input    : Nama: Deftones (sudah tersimpan sebagai MMI-MUS-003)
+  Harapan  : Ditolak dengan pesan nama musisi sudah ada, data ganda tidak tersimpan
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TP-13  Tambah album baru ke musisi
+  Input    : Musisi: Barasuara; Jenis: Album; Judul: Pikiran dan Perjalanan; Tahun:
+             2019; tautan album Spotify
+  Harapan  : Album tampil di daftar karya profil musisi dengan tombol putar
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TP-14  Tambah jadwal konser
+  Input    : Judul: Barasuara: Malam Taifun; 17-04-2027 20:00; Reguler 250000; VIP
+             500000; musisi Barasuara
+  Harapan  : Konser tampil di halaman tiket dan bisa dipilih di formulir beli tiket
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TP-15  Tambah artikel
+  Input    : Judul: Barasuara dan Rock Indonesia Generasi Baru; Topik: Musik
+             Indonesia; ringkasan, isi, poin, musisi terkait
+  Harapan  : Artikel terbit dan tampil di daftar artikel
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+MODUL C. READ
+
+TP-16  Katalog menampilkan semua musisi
+  Input    : Buka katalog.php?kat=semua
+  Harapan  : Jumlah kartu sama dengan jumlah baris tabel koleksi_musisi
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TP-17  Katalog kategori Musisi Indonesia
+  Input    : Buka katalog.php?kat=indonesia
+  Harapan  : Hanya musisi berkategori Musisi Indonesia yang tampil
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TP-18  Halaman detail musisi
+  Input    : Buka detail.php?id=deftones
+  Harapan  : Tampil nama, biografi, genre, dan semua karya beserta tombol putar
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TP-19  Detail musisi yang tidak ada
+  Input    : Buka detail.php?id=band-fiktif
+  Harapan  : Tampil halaman "Musisi tidak ditemukan" tanpa galat PHP
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+MODUL D. UPDATE
+
+TP-20  Edit data musisi
+  Input    : Edit Barasuara: asal menjadi Jakarta Selatan, biografi ditambah paragraf
+             ketiga
+  Harapan  : Formulir terisi data lama, perubahan tersimpan dan tampil di profil
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TP-21  Edit kolom Album karya yang masih bertanda "-"
+  Input    : Album "Around the Fur" (kolom Album "-"), kolom Album diisi "Album
+             studio kedua"
+  Harapan  : Isian tersimpan dan tampil menggantikan tanda "-"
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TP-22  Edit harga konser yang sudah dipesan
+  Input    : Konser tribut-post-grunge: harga Reguler 150000 menjadi 175000
+  Harapan  : Harga baru tampil di halaman tiket, harga pada pesanan lama tidak
+             berubah
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TP-23  Edit judul artikel
+  Input    : Judul artikel diganti "Barasuara dan Rock Generasi Baru (Edisi Revisi)"
+  Harapan  : Judul baru tampil di halaman artikel dan bisa ditemukan lewat pencarian
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TP-24  Edit nama musisi menjadi nama musisi lain
+  Input    : Edit Barasuara, nama diganti "Slank" (sudah dipakai MMI-MUS-008)
+  Harapan  : Ditolak dengan pesan nama sudah ada, nama Barasuara tidak berubah
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+MODUL E. DELETE
+
+TP-25  Hapus karya
+  Input    : Hapus lagu "Bahas Bahasa" lalu tekan Ya, hapus permanen
+  Harapan  : Halaman konfirmasi tampil lebih dulu, lalu karya hilang dari tabel dan
+             profil musisi
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TP-26  Batal menghapus
+  Input    : Buka hapus musisi MMI-MUS-001 lalu tekan Batal
+  Harapan  : Kembali ke Data Koleksi, data tidak terhapus
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TP-27  Hapus konser yang sudah punya pesanan
+  Input    : Hapus konser tribut-post-grunge (1 pesanan): tanpa centang, lalu dengan
+             centang persetujuan
+  Harapan  : Tanpa centang ditolak. Dengan centang, konser dan pesanannya terhapus
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TP-28  Hapus musisi beserta data terkait
+  Input    : Hapus Barasuara (MMI-MUS-011) lalu tekan Ya, hapus permanen
+  Harapan  : Musisi, karya, dan relasinya terhapus (ON DELETE CASCADE), hilang dari
+             katalog dan pencarian
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+MODUL F. SEARCH
+
+TP-29  Cari nama musisi
+  Input    : Kata kunci: deftones (dari kolom cari beranda)
+  Harapan  : Hanya hasil yang berkaitan dengan Deftones, Deftones menjadi hasil
+             teratas, kata kunci disorot
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TP-30  Cari dengan huruf besar
+  Input    : Kata kunci: DEFTONES
+  Harapan  : Hasil sama dengan pencarian huruf kecil (tidak peka huruf besar-kecil)
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TP-31  Cari kata kunci yang tidak ada
+  Input    : Kata kunci: dangdut koplo
+  Harapan  : Tampil keterangan "Pencarian yang Anda cari tidak ada" beserta saran
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TP-32  Cari dengan salah ketik
+  Input    : Kata kunci: deftnes
+  Harapan  : Tampil saran "Maksud Anda: Deftones"
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TP-33  Cari dengan filter kategori
+  Input    : Kata kunci: deftones; Kategori: karya (album dan lagu)
+  Harapan  : Hanya album dan lagu Deftones yang tampil
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TP-34  Cari dengan satu huruf
+  Input    : Kata kunci: a
+  Harapan  : Tampil keterangan minimal 2 huruf, kueri tidak dijalankan
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TP-35  Cari dengan karakter wildcard SQL
+  Input    : Kata kunci: %% dan __
+  Harapan  : Karakter dibaca sebagai teks biasa, hasil "Pencarian yang Anda cari
+             tidak ada"
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+MODUL G. KEAMANAN: SQL INJECTION
+
+TP-36  SQL injection pada login petugas
+  Input    : Email: ' OR '1'='1' -- ; Sandi: apasaja
+  Harapan  : Login ditolak, tidak ada bypass autentikasi
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TP-37  SQL injection pada pencarian (OR 1=1)
+  Input    : Kata kunci: ' OR 1=1 --
+  Harapan  : Input disanitasi, tidak ada galat SQL dan tidak menampilkan seluruh data
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TP-38  SQL injection UNION pada pencarian
+  Input    : Kata kunci: x' UNION SELECT nama_petugas, email, kata_sandi FROM petugas
+             --
+  Harapan  : Tidak ada data tabel petugas (email atau hash sandi) yang bocor
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TP-39  SQL injection pada parameter alamat (URL)
+  Input    : detail.php?id=' OR '1'='1
+  Harapan  : Tidak menampilkan musisi mana pun, tampil Musisi tidak ditemukan
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TP-40  SQL injection pada hapus data
+  Input    : Petugas membuka hapus.php?jenis=musisi&kode=' OR '1'='1 dan mengirim
+             POST yang sama
+  Harapan  : Tidak ada data yang terhapus, muncul pesan data tidak ada
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TP-41  SQL injection lewat formulir tambah musisi
+  Input    : Nama musisi: Band'); DROP TABLE karya; --
+  Harapan  : Teks tersimpan apa adanya sebagai nama, tabel karya tetap utuh
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+MODUL H. KEAMANAN: XSS
+
+TP-42  XSS lewat kolom pencarian (reflected)
+  Input    : Kata kunci: <script>alert('XSS')</script>
+  Harapan  : Kode tampil sebagai teks, tidak ada jendela alert
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TP-43  XSS tersimpan lewat biografi musisi (stored)
+  Input    : Biografi: <script>alert('XSS')</script> <img src=x onerror=alert('XSS')>
+             ...
+  Harapan  : Tag tampil sebagai teks di profil, katalog, pencarian, dan Data Koleksi,
+             tidak ada skrip yang berjalan
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TP-44  XSS lewat nama anggota saat daftar
+  Input    : Nama: <b onmouseover=alert(1)>Tino</b>; Email: tino.xss@contoh.id;
+             Sandi: rahasia1
+  Harapan  : Nama tersimpan dan tampil sebagai teks, tidak menjadi elemen HTML
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TP-45  XSS lewat parameter alamat (URL)
+  Input    : Parameter kat, konser, id, dan kategori diisi
+             "><script>alert(1)</script>
+  Harapan  : Tidak ada skrip yang tertanam, halaman memakai nilai bawaan
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TAMBAHAN SETELAH LAPORAN: PEMESANAN TIKET WAJIB LOGIN
+
+TP-46  Pesan tiket tanpa login
+  Input    : Tamu (belum login) membuka Konser, menekan Beli Tiket pada konser
+             Slank, lalu login rina@contoh.id / anggota2026
+  Harapan  : Tamu dibawa ke halaman Keanggotaan dengan pesan "Pemesanan tiket
+             khusus anggota". Setelah login, kembali ke formulir beli tiket
+             dengan konser Slank terpilih dan nomor anggota MMI-2026-0001
+             terkunci. Tabel pesanan tidak bertambah sebelum login.
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+
+TAMBAHAN SETELAH LAPORAN: MUSISI LAIN DI FORMULIR KONSER
+
+TP-47  Tambah konser dengan musisi yang belum ada di koleksi
+  Input    : Login petugas, Tambah Konser. Judul: Malam Musisi Muda;
+             tanggal setelah hari ini; Reguler 200000; VIP 400000.
+             Tidak mencentang musisi. Kolom Musisi lain: Hindia, Nadin Amizah
+  Harapan  : Konser tersimpan. Kartu konser di halaman Konser menulis
+             "Menampilkan Hindia, Nadin Amizah". Pencarian "Hindia" menemukan
+             konser ini. Di phpMyAdmin, tabel konser kolom musisi_tamu berisi
+             Hindia, Nadin Amizah dan tabel konser_koleksi tidak bertambah.
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________
+
+TP-48  Musisi kosong (tidak mencentang dan tidak menulis)
+  Input    : Tambah Konser dengan semua isian benar, tanpa centang dan
+             kolom Musisi lain kosong
+  Harapan  : Formulir ditolak dengan pesan "Isi minimal satu musisi yang
+             tampil. Centang dari koleksi atau tulis namanya di kolom
+             Musisi lain." Tabel konser tidak bertambah
+  Hasil    : [ ] PASS   [ ] FAIL   Catatan: ______________________________

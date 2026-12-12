@@ -1,0 +1,62 @@
+MUSEUM MUSIC INDONESIAN | Tugas 14 (Perbaikan dan Pengujian)
+Grantino Sentanu Maha Tamtama (250911724588), Offering B
+
+CARA MEMASANG DI XAMPP (macOS)
+1. Salin folder 250911724588_Grantino_Tugas14 ke /Applications/XAMPP/xamppfiles/htdocs
+2. Buka http://localhost/phpmyadmin, pilih basis data db_glam_museummusik,
+   tab Import, pilih database/db_glam_museummusik_lengkap.sql, klik Import.
+   File ini menghapus tabel lama lalu membuat ulang 15 tabel beserta isinya.
+   Data uji yang pernah ditambahkan lewat formulir (misalnya Barasuara) ikut terhapus.
+3. Agar petugas bisa mengunggah foto, buka Terminal lalu jalankan:
+   chmod 777 /Applications/XAMPP/xamppfiles/htdocs/250911724588_Grantino_Tugas14/images/unggahan
+   Tanpa langkah ini, foto tetap bisa diisi lewat kolom alamat foto (URL).
+4. Buka http://localhost/250911724588_Grantino_Tugas14/
+
+AKUN CONTOH
+Anggota : rina@contoh.id / anggota2026   (sudah punya favorit dan satu tiket)
+          bagus@contoh.id / anggota2026
+          sari@contoh.id  / anggota2026
+Petugas : petugas@museummusik.id / museum2026   (masuk lewat masuk.php)
+
+ISI PERBAIKAN
+1. Favorit wajib login. Tamu yang menekan Simpan ke favorit dibawa ke halaman
+   masuk, lalu item langsung tersimpan setelah login. Halaman profil.php berisi
+   kartu anggota, favorit, tiket, rekomendasi, dan pengaturan akun.
+2. Formulir petugas lengkap: tambah_koleksi.php (musisi dengan foto, biografi,
+   genre, anggota, album dan lagu), tambah_karya.php, tambah_konser.php,
+   tambah_artikel.php. Semua data langsung tampil di katalog, detail, tiket,
+   artikel, dan pencarian karena halaman membaca dari basis data.
+3. Semua album dan lagu punya tombol putar Spotify. Karya yang belum ada di
+   Spotify membuka pencarian Spotify (tombol bergaris putus).
+4. Pencarian membaca basis data. Kata kunci yang tidak ditemukan menampilkan
+   halaman "Pencarian yang Anda cari tidak ada" beserta saran.
+5. Edit dan hapus untuk musisi, karya, konser, dan artikel (khusus petugas).
+   Buka Data Koleksi (daftar_koleksi.php), pilih tab, lalu tekan Edit atau Hapus.
+   Tombol yang sama juga muncul di halaman musisi, kartu konser, dan halaman
+   artikel saat petugas sedang masuk.
+   Edit memakai formulir tambah dengan alamat ?edit=, contoh
+   tambah_koleksi.php?edit=MMI-MUS-003. Hapus lewat hapus.php yang selalu
+   menampilkan halaman konfirmasi lebih dulu.
+
+PERBAIKAN DARI PENGUJIAN TUGAS 14
+6. tambah_koleksi.php menolak nama musisi yang sudah ada di koleksi, baik saat
+   tambah maupun edit (huruf besar dan kecil dianggap sama).
+7. pencarian.php membaca tanda % dan _ sebagai huruf biasa. Sebelumnya kata
+   kunci %% menampilkan semua data.
+   Kedua perbaikan hanya mengubah file PHP. Basis data tidak berubah, jadi tidak
+   perlu impor ulang untuk memakai perbaikan ini.
+8. CEKLIS_UJI_BLACKBOX.txt berisi 45 skenario uji Laporan 14 dan alur demo
+   singkat untuk presentasi. Impor ulang SQL sebelum menjalankan ceklis agar
+   data kembali ke isi awal.
+9. Pemesanan tiket wajib login anggota (tiket.php, layanan.php, akun.php).
+   Tamu yang menekan Beli Tiket dibawa ke halaman Keanggotaan, lalu kembali
+   ke formulir beli tiket setelah masuk atau mendaftar. Nomor anggota pada
+   pesanan diambil dari akun yang sedang masuk. Tidak perlu impor ulang.
+10. Formulir konser (tambah_konser.php) punya kolom "Musisi lain" di bawah kotak
+    centang. Musisi yang belum ada di koleksi cukup ditulis, dipisah koma,
+    contoh: Hindia, Nadin Amizah. Nama yang sudah ada di koleksi otomatis ikut
+    dicentang. Nama tulisan disimpan di kolom baru konser.musisi_tamu dan tampil
+    di kartu konser, Data Koleksi, dan pencarian.
+    Tidak perlu impor ulang. Basis data lama otomatis mendapat kolom musisi_tamu
+    saat formulir konser atau pencarian pertama kali dibuka. File SQL lengkap
+    juga sudah memuat kolom ini.

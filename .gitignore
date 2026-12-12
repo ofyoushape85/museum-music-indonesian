@@ -1,0 +1,11 @@
+# File sistem macOS
+.DS_Store
+__MACOSX/
+
+# Foto hasil unggah dari formulir petugas adalah data, bukan kode
+images/unggahan/*
+!images/unggahan/.gitkeep
+
+# Ekspor phpMyAdmin di folder utama bisa berisi data anggota dan pesanan.
+# Skrip SQL resmi ada di folder database/ dan tetap ikut terunggah.
+/*.sql
